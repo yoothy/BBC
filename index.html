@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Broke but iconic</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { 
+            font-family: 'Verdana', sans-serif; 
+            background-color: #000;
+            color: #AFFF00;
+            font-size: 14px;
+            font-weight: 400; 
+        }
+        .text-pink { color: #FF0090; }
+        .text-lime { color: #AFFF00; }
+        .border-raw { border-bottom: 1px solid #1a1a1a; }
+        
+        input { font-weight: 400; }
+        input::placeholder { color: #222; }
+        
+        #main-area {
+            width: 700px;
+            padding: 40px 60px;
+            background-color: #000;
+        }
+
+        .main-title {
+            font-size: 20pt;
+            letter-spacing: -0.02em;
+            font-weight: 400;
+        }
+
+        .cb-container {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border: 1px solid #FF0090;
+            margin-right: 10px;
+            cursor: pointer;
+            position: relative;
+        }
+        .cb-container.checked::after {
+            content: 'x';
+            color: #FF0090;
+            position: absolute;
+            top: -5px;
+            left: 1px;
+            font-size: 12px;
+        }
+
+        .completed {
+            text-decoration: line-through;
+            opacity: 0.3;
+        }
+
+        .delete-btn { visibility: hidden; color: #333; font-size: 10px; cursor: pointer; margin-left: auto; }
+        .list-item:hover .delete-btn { visibility: visible; }
+    </style>
+</head>
+<body class="flex flex-col items-center py-10 px-4">
+
+    <div id="main-area">
+        <header class="text-center mb-10">
+            <h1 class="main-title text-pink">Broke but iconic</h1>
+        </header>
+
+        <div class="no-print mb-16">
+            <div class="flex gap-4 border-b border-[#1a1a1a] py-2">
+                <span class="text-pink">></span>
+                <input id="main-input" type="text" 
+                       placeholder="Enter your iconic move" 
+                       class="flex-1 bg-transparent outline-none text-lime"
+                       onkeypress="if(event.keyCode==13) addToList()">
+            </div>
+            <div class="flex justify-between items-center mt-4">
+                <div class="flex gap-4">
+                    <button onclick="sortList()" class="text-[10px] text-zinc-600 hover:text-lime transition uppercase">Sort</button>
+                    <button onclick="shareStatus()" class="text-[10px] text-zinc-600 hover:text-pink transition uppercase">Share</button>
+                </div>
+                <p class="text-[10px] text-zinc-700 uppercase">Progress: <span id="count-display">0</span> / 99</p>
+            </div>
+        </div>
+
+        <div id="list-container" class="space-y-1">
+            </div>
+
+        <footer class="mt-32 pt-8 border-t border-zinc-900 text-center">
+            <p class="text-zinc-700 text-[11px]">Copyright © 2026 dung gi dung gi.</p>
+        </footer>
+    </div>
+
+    <script>
+        const container = document.getElementById('list-container');
+        const input = document.getElementById('main-input');
+        const countDisplay = document.getElementById('count-display');
+        let bucketData = JSON.parse(localStorage.getItem('my_2026_bucket')) || [];
+
+        function renderList() {
+            container.innerHTML = '';
+            for (let i = 1; i <= 99; i++) {
+                const item = bucketData[i - 1];
+                const row = document.createElement('div');
+                row.className = "list-item flex gap-4 py-1.5 border-raw items-baseline group text-[13px]";
+                
+                const isFilled = item && item.text;
+                
+                row.innerHTML = `
+                    <span class="text-zinc-700 w-6 flex-shrink-0 num-label">${i.toString().padStart(2, '0')}.</span>
+                    <div class="cb-container ${item?.checked ? 'checked' : ''}" onclick="toggleCheck(${i-1})"></div>
+                    <span class="flex-1 ${isFilled ? 'text-lime' : 'text-zinc-900'} ${item?.checked ? 'completed' : ''}">
+                        ${isFilled ? item.text : '.......................................'}
+                    </span>
+                    ${isFilled ? `<span class="delete-btn" onclick="deleteItem(${i-1})">DELETE</span>` : ''}
+                `;
+                container.appendChild(row);
+            }
+            countDisplay.innerText = bucketData.length;
+            localStorage.setItem('my_2026_bucket', JSON.stringify(bucketData));
+        }
+
+        function addToList() {
+            const val = input.value.trim();
+            if (val === '' || bucketData.length >= 99) return;
+            bucketData.push({ text: val, checked: false });
+            input.value = '';
+            renderList();
+        }
+
+        function toggleCheck(index) {
+            if (bucketData[index]) {
+                bucketData[index].checked = !bucketData[index].checked;
+                renderList();
+            }
+        }
+
+        function deleteItem(index) {
+            bucketData.splice(index, 1);
+            renderList();
+        }
+
+        function sortList() {
+            bucketData.sort((a, b) => a.checked - b.checked);
+            renderList();
+        }
+
+        function shareStatus() {
+            const total = bucketData.length;
+            const completed = bucketData.filter(i => i.checked).length;
+            const progress = total === 0 ? 0 : Math.round((completed / total) * 100);
+            const text = `[Broke but iconic 2026]\nProgress: ${progress}% (${completed}/${total})`;
+            navigator.clipboard.writeText(text).then(() => alert("Progress status copied."));
+        }
+
+        renderList();
+    </script>
+</body>
+</html>
